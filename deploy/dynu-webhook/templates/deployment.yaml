@@ -28,6 +28,8 @@ spec:
             - --secure-port=10250
             - --tls-cert-file=/tls/tls.crt
             - --tls-private-key-file=/tls/tls.key
+            - --logging-format=text
+            - --v=0
           env:
             - name: GROUP_NAME
               value: {{ .Values.groupName | quote }}

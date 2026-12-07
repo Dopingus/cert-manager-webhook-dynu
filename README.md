@@ -4,7 +4,7 @@ This is a webhook solver for [Dynu](https://www.dynu.com/).
 
 ## Update
 
-* cert-manager v1.13.1 (240315)
+* cert-manager v1.21.3
 
 ## Compatibility
 
@@ -16,6 +16,8 @@ This is a webhook solver for [Dynu](https://www.dynu.com/).
   - Kubernetes v1.24.8
   - Kubernetes v1.25.4 / OpenShift 4.12.6 + cert-manager Operator for Red Hat OpenShift 1.10.2
   - Kubernetes v1.27.10 / OpenShift 4.14.11 + cert-manager Operator for Red Hat OpenShift 1.13.1
+  - Kubernetes v1.35  / OpenShift 4.22.18 + cert-manager Operator for Red Hat OpenShift 1.21.0
+  - Kubernetes v1.36  / OpenShift 5.0.3 + cert-manager Operator for Red Hat OpenShift 1.21.0
 
 ## Installation
 
@@ -127,7 +129,7 @@ spec:
 1. Patch the openshift-ingress-operator to load the new certificate:
 
     ```bash
-    kubectl patch --type=merge ingresscontrollers/default --patch '{"spec":{"defaultCertificate":{"name":"ingress-certs-letsencrypt"}}}' -n openshift-ingress-operator
+    kubectl patch --type=merge ingresscontrollers/default --patch '{"spec":{"defaultCertificate":{"name":"ingress-cert-letsencrypt"}}}' -n openshift-ingress-operator
     ```
 2. Watch to ensure the router pod with the new cert has been started:
 
@@ -152,31 +154,39 @@ If you want to run the test
 
 ```bash
 TEST_ZONE_NAME=your.domain.name. make test
-go test -v .
+
+TEST_ASSET_ETCD=/home/user/.local/share/kubebuilder-envtest/k8s/1.36.0-linux-amd64/etcd \
+TEST_ASSET_KUBE_APISERVER=/home/user/.local/share/kubebuilder-envtest/k8s/1.36.0-linux-amd64/kube-apiserver \
+TEST_ASSET_KUBECTL=/home/user/.local/share/kubebuilder-envtest/k8s/1.36.0-linux-amd64/kubectl \
+/usr/bin/go test -v .
 === RUN   TestRunsSuite
 === RUN   TestRunsSuite/Basic
 === RUN   TestRunsSuite/Basic/PresentRecord
-    util.go:68: created fixture "basic-present-record"
-    suite.go:37: Calling Present with ChallengeRequest: &v1alpha1.ChallengeRequest{UID:"", Action:"", Type:"", DNSName:"example.com", Key:"123d==", ResourceNamespace:"basic-present-record", ResolvedFQDN:"cert-manager-dns01-tests.your.domain.name.", ResolvedZone:"your.domain.name.", AllowAmbientCredentials:false, Config:(*v1.JSON)(0x40004e3398)}
-I0801 22:23:32.050846   29444 main.go:113] call function Present: ResourceNamespace=basic-present-record, ResolvedZone=your.domain.name., ResolvedFQDN=cert-manager-dns01-tests.your.domain.name. DNSName=example.com
-I0801 22:23:32.064490   29444 main.go:119] Decoded configuration {dynu-secret}
-I0801 22:23:52.811140   29444 main.go:284] Added TXT record result: {"statusCode":200,"id":8718493,"domainId":9754501,"domainName":"your.domain.name","nodeName":"cert-manager-dns01-tests","hostname":"cert-manager-dns01-tests.your.domain.name","recordType":"TXT","ttl":60,"state":true,"content":"cert-manager-dns01-tests.your.domain.name. 60 IN TXT \"123d==\"","updatedOn":"2022-08-02T05:23:52.443","textData":"123d=="}
-I0801 22:23:53.820236   29444 main.go:284] Added TXT record result: {"statusCode":200,"id":8718494,"domainId":9754501,"domainName":"your.domain.name","nodeName":"","hostname":"your.domain.name","recordType":"TXT","ttl":60,"state":true,"content":"your.domain.name. 60 IN TXT \"123d==\"","updatedOn":"2022-08-02T05:23:53.573","textData":"123d=="}
-I0801 22:23:53.820360   29444 main.go:144] Presented txt record cert-manager-dns01-tests.your.domain.name.
-I0801 22:23:58.673091   29444 main.go:196] TXT entry with content your.domain.name. 60 IN TXT "123d==" (key value 123d==)
-I0801 22:23:59.301171   29444 main.go:202] Deleted TXT record result: {"statusCode":200}
-I0801 22:23:59.302371   29444 main.go:196] TXT entry with content cert-manager-dns01-tests.your.domain.name. 60 IN TXT "123d==" (key value 123d==)
-I0801 22:23:59.921555   29444 main.go:202] Deleted TXT record result: {"statusCode":200}
-I0801 22:23:59.921671   29444 main.go:196] TXT entry with content your.domain.name. 120 IN SOA ns1.dynu.com. administrator.dynu.com. 0 3600 900 604800 300 (key value 123d==)
-I0801 22:24:12.817203   29444 main.go:196] TXT entry with content your.domain.name. 120 IN SOA ns1.dynu.com. administrator.dynu.com. 0 3600 900 604800 300 (key value 123d==)
-=== RUN   TestRunsSuite/Extended
-=== RUN   TestRunsSuite/Extended/DeletingOneRecordRetainsOthers
-    suite.go:73: skipping test as strict mode is disabled, see: https://github.com/cert-manager/cert-manager/pull/1354
---- PASS: TestRunsSuite (165.87s)
-    --- PASS: TestRunsSuite/Basic (58.42s)
-        --- PASS: TestRunsSuite/Basic/PresentRecord (58.42s)
-    --- PASS: TestRunsSuite/Extended (0.00s)
-        --- SKIP: TestRunsSuite/Extended/DeletingOneRecordRetainsOthers (0.00s)
+    util.go:75: created fixture "basic-present-record"
+    suite.go:37: Calling Present with ChallengeRequest: &v1alpha1.ChallengeRequest{UID:"", Action:"", Type:"", DNSName:"example.com", Key:"123d==", ResourceNamespace:"basic-present-record", ResolvedFQDN:"cert-manager-dns01-tests.your.domain.name.", ResolvedZone:"your.domain.name.", AllowAmbientCredentials:false, Config:(*v1.JSON)(0xa19b4b0b6f8)}
+I1206 12:48:47.188294  600038 main.go:142] call function Present: ResourceNamespace=basic-present-record, ResolvedZone=your.domain.name., ResolvedFQDN=cert-manager-dns01-tests.your.domain.name. DNSName=example.com
+I1206 12:48:47.188402  600038 main.go:148] Decoded configuration {dynu-secret}
+I1206 12:48:47.190336  600038 main.go:277] call function getDomainIdFromFQDN: apiKey=<apikey>, ResolvedFQDN=cert-manager-dns01-tests.your.domain.name.
+I1206 12:48:47.796646  600038 main.go:306] Domain Detail: id=9209690, node=cert-manager-dns01-tests
+I1206 12:48:47.796666  600038 main.go:179] call function determineBaseRecordName: recordName=cert-manager-dns01-tests
+I1206 12:48:48.400757  600038 main.go:375] Added TXT record result: {"statusCode":200,"id":22141524,"domainId":9209690,"domainName":"your.domain.name","nodeName":"cert-manager-dns01-tests","hostname":"cert-manager-dns01-tests.your.domain.name","recordType":"TXT","ttl":60,"state":true,"content":"cert-manager-dns01-tests.your.domain.name. 60 IN TXT \"123d==\"","updatedOn":"2026-12-06T11:48:48.243","textData":"123d==","wildcard":false}
+I1206 12:48:48.937791  600038 main.go:375] Added TXT record result: {"statusCode":200,"id":22141526,"domainId":9209690,"domainName":"your.domain.name","nodeName":"","hostname":"your.domain.name","recordType":"TXT","ttl":60,"state":true,"content":"your.domain.name. 60 IN TXT \"123d==\"","updatedOn":"2026-12-06T11:48:48.84","textData":"123d==","wildcard":false}
+I1206 12:48:48.937819  600038 main.go:173] Presented txt record cert-manager-dns01-tests.your.domain.name.
+I1206 12:48:51.427494  600038 main.go:277] call function getDomainIdFromFQDN: apiKey=<apikey>, ResolvedFQDN=cert-manager-dns01-tests.your.domain.name.
+I1206 12:48:51.884456  600038 main.go:306] Domain Detail: id=9209690, node=cert-manager-dns01-tests
+I1206 12:48:52.624339  600038 main.go:227] TXT entry with content your.domain.name. 60 IN TXT "123d==" (key value 123d==)
+I1206 12:48:53.119229  600038 main.go:233] Deleted TXT record result: {"statusCode":200}
+I1206 12:48:53.119264  600038 main.go:227] TXT entry with content cert-manager-dns01-tests.your.domain.name. 60 IN TXT "123d==" (key value 123d==)
+I1206 12:48:53.612327  600038 main.go:233] Deleted TXT record result: {"statusCode":200}
+I1206 12:48:53.612356  600038 main.go:227] TXT entry with content  (key value 123d==)
+I1206 12:48:53.612366  600038 main.go:227] TXT entry with content your.domain.name. 120 IN SOA ns1.dynu.com. administrator.dynu.com. 0 3600 900 604800 300 (key value 123d==)
+I1206 12:48:59.785491  600038 main.go:277] call function getDomainIdFromFQDN: apiKey=<apikey>, ResolvedFQDN=cert-manager-dns01-tests.your.domain.name.
+I1206 12:49:00.242638  600038 main.go:306] Domain Detail: id=9209690, node=cert-manager-dns01-tests
+I1206 12:49:00.903497  600038 main.go:227] TXT entry with content  (key value 123d==)
+I1206 12:49:00.903532  600038 main.go:227] TXT entry with content your.domain.name. 120 IN SOA ns1.dynu.com. administrator.dynu.com. 0 3600 900 604800 300 (key value 123d==)
+--- PASS: TestRunsSuite (17.00s)
+    --- PASS: TestRunsSuite/Basic (14.81s)
+        --- PASS: TestRunsSuite/Basic/PresentRecord (14.81s)
 PASS
-ok      github.com/Dopingus/cert-manager-webhook-dynu   166.121s
+ok      github.com/Dopingus/cert-manager-webhook-dynu   17.031s
 ```
