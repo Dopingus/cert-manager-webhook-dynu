@@ -17,7 +17,7 @@ func TestRunsSuite(t *testing.T) {
 	// snippet of valid configuration that should be included on the
 	// ChallengeRequest passed as part of the test cases.
 	//
-	//d, err := ioutil.ReadFile("testdata/dynu/config.json")
+	//d, err := os.ReadFile("testdata/dynu/config.json")
 	//if err != nil {
 	//	log.Fatal(err)
 	//}

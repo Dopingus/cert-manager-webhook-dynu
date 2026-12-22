@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"strconv"
@@ -18,7 +17,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
-	"k8s.io/klog"
+	"k8s.io/klog/v2"
 
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
@@ -274,7 +273,9 @@ func loadConfig(cfgJSON *extapi.JSON) (dynuDNSProviderConfig, error) {
 }
 
 func getDomainIdFromFQDN(apiKey string, ResolvedFQDN string) (string, string, error) {
-	klog.Infof("call function getDomainIdFromFQDN: apiKey=%s, ResolvedFQDN=%s", apiKey, ResolvedFQDN)
+	//klog.Infof("call function getDomainIdFromFQDN: apiKey=%s, ResolvedFQDN=%s", apiKey, ResolvedFQDN)
+	klog.Infof("call function getDomainIdFromFQDN: apiKey=<apiKey>, ResolvedFQDN=%s", ResolvedFQDN)
+
 	hostname := util.UnFqdn(ResolvedFQDN)
 	url := apiUrl + "/dns/getroot/" + hostname
 	response, err := callDnsApi(url, "GET", nil, apiKey)
@@ -336,7 +337,7 @@ func getSubDomainId(apiKey string, fqdn string) (bool, DNSSubResponse) {
 				klog.Infof("Subdomain match found %v", k)
 				fqdn = strings.TrimSuffix(fqdn, ".")
 				subResponse.Id = record.Id
-				subResponse.Node = strings.TrimSuffix(fqdn, "." + record.Name)
+				subResponse.Node = strings.TrimSuffix(fqdn, "."+record.Name)
 				return true, subResponse
 			}
 		}
@@ -420,7 +421,7 @@ func callDnsApi(url string, method string, body io.Reader, apiKey string) ([]byt
 
 	defer resp.Body.Close()
 
-	respBody, err := ioutil.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		klog.Error(err)
 		return nil, err
